@@ -16,24 +16,15 @@ public class CameraInputHandle
     {
         PlayerInput.actions["Look"].performed += OnLook;
         PlayerInput.actions["Look"].canceled += OnLook;
-        //PlayerInput.actions["Zoom"].performed += OnZoom;
-        //PlayerInput.actions["Zoom"].canceled += OnZoom;
     }
     public void CameraInputDisable()
     {
         PlayerInput.actions["Look"].performed -= OnLook;
         PlayerInput.actions["Look"].canceled -= OnLook;
-        //PlayerInput.actions["Zoom"].performed -= OnZoom;
-        //PlayerInput.actions["Zoom"].canceled -= OnZoom;
     }
 
     private void OnLook(InputAction.CallbackContext context)
     {
         CameraInput = context.ReadValue<Vector2>();
-    }
-
-    private void OnZoom(InputAction.CallbackContext context)
-    {
-        ZoomInput = context.ReadValue<Vector2>();
     }
 }

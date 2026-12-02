@@ -10,6 +10,9 @@ public class CameraController
     float MaxPitch = 80;// カメラの上下回転の最大角度
     float Pitch = 0;// カメラの上下回転角度
     float Yaw = 90;// カメラの左右回転角度
+    float FollowSpeed = 10f;//カメラの追従速度
+    Vector3 Velocity;
+
 
     public CameraController(Transform lookTarget, Vector3 offSet, float distance, CameraSettings cameraSettings)
     {
@@ -23,31 +26,86 @@ public class CameraController
     {
         Yaw += lookVector.x * CameraSettings.MouseSensitivity;
         Pitch -= lookVector.y * CameraSettings.MouseSensitivity;
+        Pitch = Mathf.Clamp(Pitch,MinPitch,MaxPitch);
 
     }
     public void UpdateControllerCamera(Vector2 lookVector)
     {
         Yaw += lookVector.x * CameraSettings.ControllerSensitivity;
         Pitch -= lookVector.y * CameraSettings.ControllerSensitivity;
+        Pitch = Mathf.Clamp(Pitch, MinPitch, MaxPitch);
     }
 
-    public void UpdateCamera(Transform transform)
+    public void UpdateCamera(Transform transform, LayerMask CollisionMask)
     {
-        Pitch = Mathf.Clamp(Pitch, MinPitch, MaxPitch);
-
-        Vector3 targetposition = LookTarget.position + OffSet;
-
         Quaternion rotation = Quaternion.Euler(Pitch, Yaw, 0);
 
-        Vector3 cameraPosition = rotation * new Vector3(0, 0, -Distance) + targetposition;
+        float actualDistance = Distance;
 
-        transform.SetPositionAndRotation(cameraPosition, rotation);
+        Vector3 pivot = transform.position;
+        Vector3 direction = rotation * Vector3.back;
+        Vector3 desiredPosition = pivot + direction * Distance;
+        if (Physics.SphereCast(
+            pivot,
+            CameraSettings.CollisionRadius,
+            direction,
+            out RaycastHit hit,
+            Distance,
+            CollisionMask,
+            QueryTriggerInteraction.Ignore))
+        {
+            actualDistance = Mathf.Max(
+                0f,
+                hit.distance - CameraSettings.CollisionOffset
+            );
+        }
+
+        desiredPosition = pivot + direction * actualDistance;
+
+        transform.position = Vector3.SmoothDamp(
+                transform.position,
+                desiredPosition,
+                ref Velocity,
+                1f / FollowSpeed
+            );
+
+        transform.rotation = Quaternion.LookRotation(
+                pivot - transform.position,
+                Vector3.up
+            );
     }
-
-    public void SetCameraDistance(float scroll)
+    /// <summary>
+    /// Timeline終了時の初期化
+    /// </summary>
+    public void InitializeFromCurrentPose(Transform target,Transform cameratransform)
     {
-        Distance -= scroll;
+        if (target == null)
+            return;
 
-        Distance = Mathf.Clamp(Distance, 3f, 5f);
+        Vector3 pivot = target.position;
+
+        Vector3 direction =
+            cameratransform.position - pivot;
+
+        Distance = direction.magnitude;
+
+        direction.Normalize();
+
+        Yaw = Mathf.Atan2(
+            direction.x,
+            direction.z
+        ) * Mathf.Rad2Deg;
+
+        Pitch = Mathf.Asin(
+            direction.y
+        ) * Mathf.Rad2Deg;
+
+        Pitch = Mathf.Clamp(
+            Pitch,
+            MinPitch,
+            MaxPitch
+        );
+
+        Velocity = Vector3.zero;
     }
 }
