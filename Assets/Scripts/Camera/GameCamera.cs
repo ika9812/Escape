@@ -13,6 +13,9 @@ public class GameCamera : MonoBehaviour
     [SerializeField, Tooltip("カメラのオフセット")] private Vector3 OffSet;
     [SerializeField, Tooltip("カメラとターゲットの距離")] private float Distance;
 
+    [Header("Collision")]
+    [SerializeField]private LayerMask CollisionMask;
+
     void Awake()
     {
         PlayerInput = GetComponent<PlayerInput>();
@@ -34,8 +37,6 @@ public class GameCamera : MonoBehaviour
     {
         bool usingMouse = PlayerInput.actions["Look"].activeControl?.device is Mouse;
 
-        CameraController.SetCameraDistance(CameraInputHandle.ZoomInput.y);
-
         if (usingMouse)
         {
             CameraController.UpdateMouseCamera(CameraInputHandle.CameraInput);
@@ -44,7 +45,11 @@ public class GameCamera : MonoBehaviour
         {
             CameraController.UpdateControllerCamera(CameraInputHandle.CameraInput);
         }
-        CameraController.UpdateCamera(transform);
+        CameraController.UpdateCamera(transform, CollisionMask);
 
+    }
+    public void InitIntro()
+    {
+        CameraController.InitializeFromCurrentPose(LookTarget,transform);
     }
 }

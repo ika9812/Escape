@@ -7,4 +7,8 @@ public class CameraSettings : ScriptableObject
     public float ControllerSensitivity = 1.0f;
     [Header("マウス操作感度")]
     public float MouseSensitivity = 1.0f;
+
+    [Header("Camera Collision")]
+    public float CollisionRadius = 0.2f;
+    public float CollisionOffset = 0.1f;
 }
