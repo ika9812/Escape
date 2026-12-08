@@ -1,31 +1,26 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-
+/// <summary>
+/// プレイヤーの移動、ジャンプ
+/// </summary>
 public class PlayerMoveMent 
 {
     private CharacterController CharacterController;
-
-    PlayerInput PlayerInput;
-
-    PlayerInputHandle Input;
-
     PlayerStatus Status;
 
-    public PlayerMoveMent(CharacterController characterController,PlayerInput playerInput,PlayerInputHandle playerInputHandle,PlayerStatus playerStatus)
+    public PlayerMoveMent(CharacterController characterController,PlayerStatus playerStatus)
     {
         CharacterController = characterController;
-        PlayerInput = playerInput;
-        Input = playerInputHandle;
         Status = playerStatus;
     }
 
 
-    public void Move(Transform transform)
+    public void Move(Transform transform,Vector2 input, Transform camerapos)
     {
 
-        Vector3 cameraForward = PlayerInput.camera.transform.forward;
-        Vector3 cameraRight = PlayerInput.camera.transform.right;
+        Vector3 cameraForward = camerapos.forward;
+        Vector3 cameraRight = camerapos.right;
 
         cameraForward.y = 0f;
         cameraRight.y = 0f;
@@ -34,8 +29,8 @@ public class PlayerMoveMent
         cameraRight.Normalize();
 
         Vector3 direction =
-            cameraRight * Input.MoveInput.x +
-            cameraForward * Input.MoveInput.y;
+            cameraRight * input.x +
+            cameraForward * input.y;
 
         direction = Vector3.ClampMagnitude(direction, 1f);
 

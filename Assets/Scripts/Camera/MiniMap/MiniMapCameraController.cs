@@ -1,6 +1,8 @@
 
 using UnityEngine;
-
+/// <summary>
+/// ミニマップ用カメラ
+/// </summary>
 public class MinimapCameraController : MonoBehaviour
 {
     [SerializeField] private Transform Player;

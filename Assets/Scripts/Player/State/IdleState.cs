@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// 何も操作していない時のステート
+/// </summary>
 public class IdleState : IPlayerState
 {
     Player Player;
@@ -11,7 +13,7 @@ public class IdleState : IPlayerState
 
     public void Enter()
     {
-
+        Player.Animator.CrossFade("WAIT00", 0.1f);
     }
 
     public void Update()

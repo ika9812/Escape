@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// プレイヤーの移動時の処理
+/// </summary>
 public class MoveState : IPlayerState
 {
     Player Player;
@@ -11,6 +13,7 @@ public class MoveState : IPlayerState
 
     public void Enter()
     {
+        Player.Animator.CrossFade("RUN00_F", 0.1f);
 
     }
 
@@ -20,7 +23,7 @@ public class MoveState : IPlayerState
         bool isJump = Player.Input.IsJump;
         bool isGround = Player.Move.IsGround();
 
-        Player.Move.Move(Player.transform);
+        Player.Move.Move(Player.transform,Player.Input.MoveInput,Player.CameraTransform);
 
         if(isJump && isGround)
         {

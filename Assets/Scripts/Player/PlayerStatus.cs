@@ -1,4 +1,7 @@
 using UnityEngine;
+/// <summary>
+/// プレイヤーのステータス
+/// </summary>
 
 [CreateAssetMenu(fileName = "PlayerStatus", menuName = "Scriptable Objects/PlayerStatus")]
 public class PlayerStatus : ScriptableObject

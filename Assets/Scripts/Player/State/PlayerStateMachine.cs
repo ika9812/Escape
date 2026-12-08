@@ -1,12 +1,16 @@
 using UnityEngine;
-
+/// <summary>
+/// プレイヤーのステート
+/// </summary>
 public interface IPlayerState
 {
     void Enter();
     void Exit();
     void Update();
 }   
-
+/// <summary>
+/// プレイヤーのステートマシン
+/// </summary>
 public class PlayerStateMachine 
 {
     public IPlayerState CurrentState { get; private set; }

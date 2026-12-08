@@ -1,4 +1,7 @@
 using UnityEngine;
+/// <summary>
+/// 設定画面で変更できるように
+/// </summary>
 
 [CreateAssetMenu(fileName = "CameraSettings", menuName = "Scriptable Objects/CameraSettings")]
 public class CameraSettings : ScriptableObject

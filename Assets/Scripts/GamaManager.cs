@@ -1,7 +1,10 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.Playables;
 
-enum GameState
+/// <summary>
+/// ゲームでのステート
+/// </summary>
+public enum GameState
 {
     Intro,
     CountDown,
@@ -15,24 +18,18 @@ public class GamaManager : MonoBehaviour
 {
     public static GamaManager Instance { get; private set; }
 
+    CountDownManager CountDownManager;
+
+    [SerializeField]TextMeshProUGUI CountDownText;
+
     public bool IsPlaying;
 
-    GameState GameState;
-
-    [SerializeField] PlayableDirector Director;
-
-    [Header("Camera")]
-    [SerializeField]
-    private GameCamera PlayerCamera;
-
-    [Header("Gameplay")]
-    [SerializeField]
-    private Behaviour[] GameplayBehaviours;
-
+    public GameState CurrentState { get; private set; }
 
     private void Awake()
     {
-        if(Instance == null)
+
+        if (Instance == null)
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
@@ -41,69 +38,50 @@ public class GamaManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
+
+        CountDownManager = new CountDownManager(CountDownText);
     }
 
+    void OnEnable()
+    {
+        CountDownManager.SetEvents();
+    }
+
+    void OnDisable()
+    {
+        CountDownManager.ClearEvents();
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    async void Start()
     {
-        PlayerCamera.enabled = false;
+        //実際はイントロを実行
+        ChangeState(GameState.CountDown);
 
-        SetGameplayEnabled(false);
-
-        Director.stopped += OnTimelineFinished;
-
-        Director.Play();
     }
 
-    // Update is called once per frame
-    void Update()
+
+    async public void ChangeState(GameState newState)
     {
-        switch (GameState)
+        if(CurrentState == newState) return;
+
+        CurrentState = newState;
+
+        switch (CurrentState)
         {
             case GameState.Intro:
                 break;
             case GameState.CountDown:
+                await CountDownManager.StartCountDown();
                 break;
             case GameState.Playing:
-
+                IsPlaying = true;
                 break;
             case GameState.End:
+                IsPlaying = false;
                 break;
         }
 
-    }
-    private void OnTimelineFinished(PlayableDirector director)
-    {
-        // Timeline終了時のカメラ状態を引き継ぐ
-        PlayerCamera.InitIntro();
-
-        // 自作カメラを有効化
-        PlayerCamera.enabled = true;
-
-        // ゲームプレイ開始
-        SetGameplayEnabled(true);
-
-        Director.stopped -= OnTimelineFinished;
-    }
-
-
-
-    void SetGameplayEnabled(bool enabled)
-    {
-        foreach (Behaviour behaviour in GameplayBehaviours)
-        {
-            if(behaviour != null)
-            {
-                behaviour.enabled = enabled;
-            }
-        }
-    }
-
-    private void OnDestroy()
-    {
-        if(Director != null)
-        {
-            Director.stopped -= OnTimelineFinished;
-        }
     }
 }

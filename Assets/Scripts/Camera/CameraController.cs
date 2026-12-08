@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// カメラの制御
+/// </summary>
 public class CameraController
 {
     CameraSettings CameraSettings;
@@ -25,33 +27,43 @@ public class CameraController
     public void UpdateMouseCamera(Vector2 lookVector)
     {
         Yaw += lookVector.x * CameraSettings.MouseSensitivity;
-        Pitch -= lookVector.y * CameraSettings.MouseSensitivity;
-        Pitch = Mathf.Clamp(Pitch,MinPitch,MaxPitch);
 
-    }
-    public void UpdateControllerCamera(Vector2 lookVector)
-    {
-        Yaw += lookVector.x * CameraSettings.ControllerSensitivity;
-        Pitch -= lookVector.y * CameraSettings.ControllerSensitivity;
+        Pitch -= lookVector.y * CameraSettings.MouseSensitivity;
+
         Pitch = Mathf.Clamp(Pitch, MinPitch, MaxPitch);
     }
 
-    public void UpdateCamera(Transform transform, LayerMask CollisionMask)
+    public void UpdateControllerCamera(Vector2 lookVector)
     {
-        Quaternion rotation = Quaternion.Euler(Pitch, Yaw, 0);
+        Yaw += lookVector.x * CameraSettings.ControllerSensitivity;
+
+        Pitch -= lookVector.y * CameraSettings.ControllerSensitivity;
+
+        Pitch = Mathf.Clamp(Pitch, MinPitch, MaxPitch);
+    }
+
+    public void UpdateCamera(
+        Transform cameraTransform,
+        LayerMask collisionMask)
+    {
+        if (LookTarget == null || cameraTransform == null)
+            return;
+
+        Quaternion rotation = Quaternion.Euler(Pitch, Yaw, 0f);
+
+        Vector3 pivot = LookTarget.position + OffSet;
+
+        Vector3 direction = rotation * Vector3.back;
 
         float actualDistance = Distance;
 
-        Vector3 pivot = transform.position;
-        Vector3 direction = rotation * Vector3.back;
-        Vector3 desiredPosition = pivot + direction * Distance;
         if (Physics.SphereCast(
             pivot,
             CameraSettings.CollisionRadius,
             direction,
             out RaycastHit hit,
             Distance,
-            CollisionMask,
+            collisionMask,
             QueryTriggerInteraction.Ignore))
         {
             actualDistance = Mathf.Max(
@@ -60,44 +72,55 @@ public class CameraController
             );
         }
 
-        desiredPosition = pivot + direction * actualDistance;
+        Vector3 desiredPosition =
+            pivot + direction * actualDistance;
 
-        transform.position = Vector3.SmoothDamp(
-                transform.position,
-                desiredPosition,
-                ref Velocity,
-                1f / FollowSpeed
-            );
+        cameraTransform.position = Vector3.SmoothDamp(
+            cameraTransform.position,
+            desiredPosition,
+            ref Velocity,
+            1f / FollowSpeed
+        );
 
-        transform.rotation = Quaternion.LookRotation(
-                pivot - transform.position,
+        Vector3 lookDirection = pivot - cameraTransform.position;
+
+        if (lookDirection.sqrMagnitude > 0.0001f)
+        {
+            cameraTransform.rotation = Quaternion.LookRotation(
+                lookDirection,
                 Vector3.up
             );
+        }
     }
+
     /// <summary>
-    /// Timeline終了時の初期化
+    /// Timeline終了時のカメラ姿勢を引き継ぐ
     /// </summary>
-    public void InitializeFromCurrentPose(Transform target,Transform cameratransform)
+    public void InitializeFromCurrentPose(
+        Transform target,
+        Transform cameraTransform)
     {
-        if (target == null)
+        if (target == null || cameraTransform == null)
             return;
 
-        Vector3 pivot = target.position;
+        Vector3 pivot = target.position + OffSet;
 
-        Vector3 direction =
-            cameratransform.position - pivot;
+        Vector3 direction = cameraTransform.position - pivot;
 
         Distance = direction.magnitude;
+
+        if (Distance < 0.001f)
+            return;
 
         direction.Normalize();
 
         Yaw = Mathf.Atan2(
-            direction.x,
-            direction.z
+            -direction.x,
+            -direction.z
         ) * Mathf.Rad2Deg;
 
         Pitch = Mathf.Asin(
-            direction.y
+            Mathf.Clamp(direction.y, -1f, 1f)
         ) * Mathf.Rad2Deg;
 
         Pitch = Mathf.Clamp(

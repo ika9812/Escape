@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+/// <summary>
+/// カメラマネージャー
+/// </summary>
 public class GameCamera : MonoBehaviour
 {
     CameraInputHandle CameraInputHandle;
@@ -35,6 +37,8 @@ public class GameCamera : MonoBehaviour
 
     void LateUpdate()
     {
+        if (!GamaManager.Instance.IsPlaying) return;
+
         bool usingMouse = PlayerInput.actions["Look"].activeControl?.device is Mouse;
 
         if (usingMouse)

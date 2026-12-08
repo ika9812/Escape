@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+/// <summary>
+/// プレイヤーの入力
+/// </summary>
 public class PlayerInputHandle 
 {
     private PlayerInput PlayerInput;

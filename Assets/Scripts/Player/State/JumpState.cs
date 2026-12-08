@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// プレイヤーのジャンプ時の処理
+/// </summary>
 public class JumpState : IPlayerState
 {
     Player Player;
@@ -12,6 +14,8 @@ public class JumpState : IPlayerState
     public void Enter()
     {
         Player.Move.Jump();
+        Player.Animator.CrossFade("JUMP01", 0.1f);
+
     }
 
     public void Update()
@@ -20,7 +24,7 @@ public class JumpState : IPlayerState
         bool isJump = Player.Input.IsJump;
         bool isGround = Player.Move.IsGround();
 
-        Player.Move.Move(Player.transform);
+        Player.Move.Move(Player.transform, Player.Input.MoveInput, Player.CameraTransform);
         if(isGround)
         {
             if(input.sqrMagnitude > 0.01f)

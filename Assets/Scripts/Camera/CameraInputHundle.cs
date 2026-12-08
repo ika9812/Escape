@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+/// <summary>
+/// カメラの入力
+/// </summary>
 public class CameraInputHandle
 {
     PlayerInput PlayerInput;
